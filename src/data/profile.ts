@@ -1,0 +1,956 @@
+/**
+ * Single source of truth for every piece of text on the site.
+ *
+ * - Content is extracted from the CV (Maissene_Jradi.pdf) and from the public
+ *   READMEs at github.com/MaisseneJradi. FR strings follow the original
+ *   wording; EN strings are translations of them.
+ * - Anything not present in the CV is marked with `// TODO:` and is left
+ *   `undefined` / empty, so the UI simply hides it until you fill it in.
+ * - Dates use "YYYY-MM" and are formatted per locale in the UI.
+ */
+
+export const locales = ["en", "fr"] as const;
+export type Locale = (typeof locales)[number];
+export const defaultLocale: Locale = "en";
+
+/** A string (or any value) available in every supported locale. */
+export type Localized<T = string> = Record<Locale, T>;
+
+export type ProjectTag =
+  | "GenAI"
+  | "ML"
+  | "NLP"
+  | "BI"
+  | "Data Engineering"
+  | "Big Data"
+  | "Cloud"
+  | "DevOps"
+  | "Web"
+  | "Computer Vision";
+
+export interface Identity {
+  firstName: string;
+  lastName: string;
+  headline: Localized;
+  /** One-line value proposition shown in the hero. Copywriting, edit freely. */
+  tagline: Localized;
+  /** What you're looking for, shown in hero + contact. */
+  availability: Localized;
+  location: Localized;
+  /** Transparent cut-out portrait in /public, shown in the hero. */
+  photo?: { src: string; srcSet?: string; width: number; height: number; alt: Localized };
+  /**
+   * Path served from /public. While undefined, every "Download CV" button is
+   * hidden. TODO: copy your CV to public/cv.pdf and set this to "/cv.pdf".
+   */
+  cvPath?: string;
+}
+
+export interface Contact {
+  email: string;
+  phone: { value: string; /** Displayed publicly on the site? */ public: boolean };
+  linkedin: string;
+  github?: string;
+  /** Optional form backend (Formspree, etc.). Without it the form uses mailto. */
+  formEndpoint?: string;
+}
+
+export interface Strength {
+  id: string;
+  title: Localized;
+  proof: Localized;
+}
+
+export interface Experience {
+  id: string;
+  company: string;
+  location: Localized;
+  role: Localized;
+  mission?: Localized;
+  start: string;
+  end: string;
+  highlights: Localized<string[]>;
+  stack: string[];
+  /** Links this entry to a detailed project card. */
+  projectId?: string;
+}
+
+export interface Project {
+  id: string;
+  title: Localized;
+  context: Localized;
+  kind: "professional" | "academic" | "personal";
+  tags: ProjectTag[];
+  summary: Localized;
+  problem: Localized;
+  approach: Localized<string[]>;
+  stack: string[];
+  /** Only outcomes stated in the CV. Empty = hidden in the UI. */
+  results: Localized<string[]>;
+  links: { repo?: string; demo?: string };
+  featured?: boolean;
+}
+
+export interface SkillGroup {
+  id: string;
+  label: Localized;
+  items: string[];
+}
+
+export interface Education {
+  id: string;
+  school: string;
+  shortName: string;
+  location: Localized;
+  degree: Localized;
+  note?: Localized;
+  start: string;
+  /** `null` = ongoing. */
+  end: string | null;
+}
+
+export interface Certification {
+  id: string;
+  name: string;
+  issuer?: string;
+  year: string;
+  url?: string;
+}
+
+export interface Language {
+  name: Localized;
+  level: Localized;
+}
+
+/* -------------------------------------------------------------------------- */
+/*                                   Content                                  */
+/* -------------------------------------------------------------------------- */
+
+// TODO: set your production URL once deployed (used for SEO, sitemap, OG).
+export const siteUrl = "https://maissene-jradi.vercel.app";
+
+export const identity: Identity = {
+  firstName: "Maissene",
+  lastName: "Jradi",
+  headline: {
+    en: "Data Science Engineering Student — Generative AI, Machine Learning, Data Engineering",
+    fr: "Étudiante Ingénieure en Data Science — IA Générative, Machine Learning, Data Engineering",
+  },
+  tagline: {
+    en: "From data pipelines to multi-agent LLM systems — I build AI that is grounded in real data and engineered to be trusted.",
+    fr: "Des pipelines de données aux systèmes LLM multi-agents — je conçois une IA ancrée dans les données réelles et pensée pour inspirer confiance.",
+  },
+  availability: {
+    en: "Looking for a 6-month end-of-studies internship (PFE) in AI / ML / Computer Vision, starting February 2027.",
+    fr: "À la recherche d’un stage de fin d’études (PFE) de 6 mois en IA / ML / Vision par ordinateur, à partir de février 2027.",
+  },
+  location: { en: "Tunis, Tunisia", fr: "Tunis, Tunisie" },
+  photo: {
+    src: "/images/maissene-1200.webp",
+    srcSet: "/images/maissene-640.webp 640w, /images/maissene-1200.webp 1200w",
+    width: 1200,
+    height: 1407,
+    alt: { en: "Portrait of Maissene Jradi", fr: "Portrait de Maissene Jradi" },
+  },
+  cvPath: undefined, // TODO: copy your CV PDF to public/cv.pdf, then set "/cv.pdf".
+};
+
+export const contact: Contact = {
+  email: "maissenejradi1@gmail.com",
+  phone: { value: "+216 53 660 087", public: false },
+  linkedin: "https://www.linkedin.com/in/maissene-jradi-863b83368",
+  github: "https://github.com/MaisseneJradi",
+  formEndpoint: undefined, // TODO (optional): Formspree / Web3Forms endpoint.
+};
+
+export const about = {
+  summary: {
+    en: "Final-year Data Science engineering student at the Faculty of Sciences of Tunis, with hands-on experience in generative AI (LLMs, RAG, multi-agent systems), scalable data solutions, predictive modeling, Power BI dashboards and ETL pipelines. Skilled in cloud computing (AWS), NLP, Big Data and full-stack development, with strong analytical and complex problem-solving abilities.",
+    fr: "Élève-ingénieure en dernière année du cycle d’ingénieur en Data Science à la Faculté des Sciences de Tunis, avec une expérience pratique en IA générative (LLM, RAG, systèmes multi-agents), en conception de solutions de données scalables, en développement de modèles prédictifs, en création de dashboards Power BI et en pipelines ETL. Compétente en cloud computing (AWS), NLP, Big Data et développement full-stack, avec une forte capacité d’analyse et de résolution de problèmes complexes.",
+  } satisfies Localized,
+  /** Short narrative built only from the CV timeline. */
+  story: {
+    en: [
+      "I started with a Bachelor’s in Computer Science at ISI Ariana and a first internship building websites in HTML, JavaScript and PHP.",
+      "I then moved into data: an HR data warehouse, ETL workflows and Power BI dashboards at Banque de Tunisie, followed by a multilingual medical NLP system at Bee Coders.",
+      "Most recently at Talan, I designed a 14-agent generative-AI tax assistant with legal RAG grounding and a deterministic calculation engine.",
+      "On my own, I built AgrIA, a multi-agent plant doctor whose computer-vision models I trained, calibrated and evaluated end to end — and I now want to go deeper into AI, ML and computer vision.",
+    ],
+    fr: [
+      "J’ai commencé par une Licence en sciences de l’informatique à l’ISI Ariana et un premier stage de développement web en HTML, JavaScript et PHP.",
+      "Je me suis ensuite orientée vers la donnée : un entrepôt de données RH, des workflows ETL et des tableaux de bord Power BI à la Banque de Tunisie, puis un système NLP médical multilingue chez Bee Coders.",
+      "Plus récemment chez Talan, j’ai conçu un assistant fiscal d’IA générative à 14 agents, avec ancrage juridique par RAG et moteur de calcul déterministe.",
+      "En parallèle, j’ai réalisé AgrIA, un médecin des plantes multi-agents dont j’ai entraîné, calibré et évalué moi-même les modèles de vision — je souhaite désormais approfondir l’IA, le ML et la vision par ordinateur.",
+    ],
+  } satisfies Localized<string[]>,
+  strengths: [
+    {
+      id: "genai",
+      title: { en: "Generative AI & LLM systems", fr: "IA générative & systèmes LLM" },
+      proof: {
+        en: "Multi-agent architecture, RAG grounding, LangGraph, MCP — 14 agents, 741 automated tests.",
+        fr: "Architecture multi-agents, ancrage RAG, LangGraph, MCP — 14 agents, 741 tests automatisés.",
+      },
+    },
+    {
+      id: "ml-nlp",
+      title: { en: "ML, computer vision & NLP", fr: "ML, vision par ordinateur & NLP" },
+      proof: {
+        en: "EfficientNet plant-disease models (99.4% lab accuracy), ClinicalBERT / Sentence-BERT / MarianMT, HR turnover prediction.",
+        fr: "Modèles EfficientNet de maladies des plantes (99,4% en laboratoire), ClinicalBERT / Sentence-BERT / MarianMT, prédiction du turnover RH.",
+      },
+    },
+    {
+      id: "data",
+      title: { en: "Data engineering & BI", fr: "Data engineering & BI" },
+      proof: {
+        en: "Data warehouse fed by 5+ sources, 15+ ETL workflows, −70% manual processing time, 20+ KPI dashboards.",
+        fr: "Entrepôt de données alimenté par 5+ sources, 15+ workflows ETL, −70% de traitement manuel, 20+ KPI.",
+      },
+    },
+    {
+      id: "cloud",
+      title: { en: "Cloud, Big Data & DevOps", fr: "Cloud, Big Data & DevOps" },
+      proof: {
+        en: "Highly available AWS deployments, 5-node Hadoop cluster, Kafka + Spark Streaming, Jenkins CI/CD.",
+        fr: "Déploiements AWS haute disponibilité, cluster Hadoop 5 nœuds, Kafka + Spark Streaming, CI/CD Jenkins.",
+      },
+    },
+  ] satisfies Strength[],
+};
+
+export const experiences: Experience[] = [
+  {
+    id: "talan",
+    company: "Talan",
+    location: { en: "Tunis, Tunisia", fr: "Tunis, Tunisie" },
+    role: {
+      en: "Data Science Intern (Generative AI)",
+      fr: "Stagiaire Data Science (IA Générative)",
+    },
+    mission: { en: "AI Tax Assistant", fr: "Assistant Fiscal IA" },
+    start: "2026-07",
+    end: "2026-08",
+    highlights: {
+      en: [
+        "Designed a 14-agent architecture in Python/FastAPI, orchestrated by a state machine, with a 100% deterministic tax-calculation engine isolated from the LLM layer (Mistral, Gemini).",
+        "Built a legal-grounding RAG pipeline with embeddings (MongoDB, Pinecone) and official sources — Légifrance, BOFiP and INSEE — via MCP, plus a multilingual LangGraph document agent with OCR, translation, extraction and human-in-the-loop.",
+        "Developed the frontend with React 19, TanStack Start and Tailwind CSS, with JWT authentication via httpOnly cookies, GDPR compliance and 741 automated tests.",
+      ],
+      fr: [
+        "Conception d’une architecture multi-agents de 14 agents en Python/FastAPI, orchestrée par machine à états, avec un moteur de calcul fiscal 100% déterministe isolé de la couche LLM (Mistral, Gemini).",
+        "Développement d’un pipeline RAG d’ancrage juridique avec embeddings (MongoDB, Pinecone) et sources officielles Légifrance, BOFiP et INSEE via MCP, ainsi que d’un agent documentaire multilingue LangGraph intégrant OCR, traduction, extraction et human-in-the-loop.",
+        "Développement du frontend avec React 19, TanStack Start et Tailwind CSS, authentification JWT via cookies httpOnly, conformité RGPD et mise en place de 741 tests automatisés.",
+      ],
+    },
+    stack: ["Python", "FastAPI", "Mistral", "Gemini", "LangGraph", "MCP", "Pinecone", "MongoDB", "React 19", "TanStack Start", "Tailwind CSS"],
+    projectId: "ai-tax-assistant",
+  },
+  {
+    id: "bee-coders",
+    company: "Bee Coders",
+    location: { en: "Tunis, Tunisia", fr: "Tunis, Tunisie" },
+    role: { en: "Data Science Intern", fr: "Stagiaire Data Science" },
+    mission: {
+      en: "Drug Recommendation & Medical Chatbot",
+      fr: "Recommandation de Médicaments et Chatbot Médical",
+    },
+    start: "2025-07",
+    end: "2025-08",
+    highlights: {
+      en: [
+        "Developed a hybrid drug-recommendation system based on efficacy, safety and user feedback, delivering personalized suggestions.",
+        "Implemented a multilingual NLP pipeline: ClinicalBERT for medical context, Sentence-BERT for semantic similarity and MarianMT for real-time translation.",
+        "Deployed a Flask REST API integrated with a Symfony 7.1 frontend, connecting users, the recommendation system and the chatbot.",
+      ],
+      fr: [
+        "Développement d’un système hybride de recommandation de médicaments basé sur l’efficacité, la sécurité et les retours utilisateurs, fournissant des suggestions personnalisées.",
+        "Implémentation d’un pipeline NLP multilingue : ClinicalBERT pour le contexte médical, Sentence-BERT pour la similarité sémantique et MarianMT pour la traduction en temps réel.",
+        "Déploiement d’une API REST avec Flask intégrée à un frontend Symfony 7.1, reliant utilisateurs, système de recommandation et chatbot.",
+      ],
+    },
+    stack: ["Python", "ClinicalBERT", "Sentence-BERT", "MarianMT", "Flask", "Symfony 7.1"],
+    projectId: "drug-recommendation",
+  },
+  {
+    id: "banque-de-tunisie",
+    company: "Banque de Tunisie — Head Office",
+    location: { en: "Tunis, Tunisia", fr: "Tunis, Tunisie" },
+    role: {
+      en: "Business Intelligence Intern (End-of-Studies Project)",
+      fr: "Stagiaire Business Intelligence (Projet de Fin d’Études)",
+    },
+    start: "2025-02",
+    end: "2025-05",
+    highlights: {
+      en: [
+        "Designed and implemented an HR analytics data warehouse fed by 5+ source systems, using dimensional modeling.",
+        "Developed 15+ ETL workflows with Talend and MySQL, automating daily extraction from legacy systems and reducing manual processing time by 70%.",
+        "Built interactive Power BI dashboards with 20+ KPIs for management, providing real-time tracking of workforce metrics and trends.",
+        "Integrated machine-learning models for predictive HR analytics (turnover prediction, performance forecasting) with 82% precision.",
+        "Developed a responsive web interface (HTML, CSS, JavaScript) giving department heads access to personalized reports.",
+      ],
+      fr: [
+        "Conception et implémentation d’un entrepôt de données (data warehouse) pour l’analyse RH, alimenté par plus de 5 systèmes sources, selon une modélisation dimensionnelle.",
+        "Développement de plus de 15 workflows ETL avec Talend et MySQL, automatisant l’extraction quotidienne depuis les systèmes legacy et réduisant de 70% le temps de traitement manuel.",
+        "Création de tableaux de bord Power BI interactifs avec plus de 20 KPI pour la direction, offrant un suivi en temps réel des métriques et tendances du personnel.",
+        "Intégration de modèles de machine learning pour l’analyse prédictive RH (prédiction du turnover, prévision des performances) avec 82% de précision.",
+        "Développement d’une interface web responsive (HTML, CSS, JavaScript) donnant aux chefs de département l’accès à des rapports personnalisés.",
+      ],
+    },
+    stack: ["Talend", "MySQL", "Power BI", "Machine Learning", "HTML", "CSS", "JavaScript"],
+    projectId: "hr-data-warehouse",
+  },
+  {
+    id: "3w-wit",
+    company: "3W WIT Web Agency",
+    location: { en: "Nabeul, Tunisia", fr: "Nabeul, Tunisie" },
+    role: { en: "Web Development Intern", fr: "Stagiaire Développement Web" },
+    start: "2023-07",
+    end: "2023-08",
+    highlights: {
+      en: [
+        "Designed and developed a responsive website with HTML5, CSS3, JavaScript and Bootstrap.",
+        "Implemented backend features in PHP: form validation, database connection and content management.",
+      ],
+      fr: [
+        "Conception et développement d’un site web responsive avec HTML5, CSS3, JavaScript et Bootstrap.",
+        "Implémentation des fonctionnalités backend en PHP : validation de formulaires, connexion à la base de données et gestion de contenu.",
+      ],
+    },
+    stack: ["HTML5", "CSS3", "JavaScript", "Bootstrap", "PHP"],
+  },
+];
+
+/**
+ * Problem statements are paraphrased from the CV titles and bullets.
+ * `results` only contains outcomes the CV states; academic projects have
+ * none yet — TODO: add measurable results where you have them.
+ * Repos come from github.com/MaisseneJradi. TODO: add `links.demo` once deployed.
+ *
+ * Order matters: featured cards span half a row on desktop, the others a
+ * third, so keep an even number of featured projects, listed first.
+ */
+export const projects: Project[] = [
+  {
+    id: "agria",
+    title: { en: "AgrIA — AI Plant Doctor", fr: "AgrIA — Médecin des Plantes IA" },
+    context: { en: "Research prototype · 2026", fr: "Prototype de recherche · 2026" },
+    kind: "personal",
+    tags: ["Computer Vision", "ML", "GenAI"],
+    summary: {
+      en: "Multi-agent system that diagnoses plant diseases and deficiencies from a photo and recommends only treatments approved in Tunisia.",
+      fr: "Système multi-agents qui diagnostique maladies et carences des plantes sur photo et ne recommande que des traitements homologués en Tunisie.",
+    },
+    problem: {
+      en: "Help Tunisian farmers find out what is wrong with a crop from a single photo — without ever recommending an unapproved product, a wrong dose or a treatment based on an uncertain diagnosis.",
+      fr: "Aider les agriculteurs tunisiens à identifier le problème d’une culture à partir d’une seule photo — sans jamais recommander un produit non homologué, une mauvaise dose ou un traitement sur un diagnostic incertain.",
+    },
+    approach: {
+      en: [
+        "7 specialised agents orchestrated with LangGraph behind a FastAPI API: coordinator, linguistic, crop identification, diagnosis, phytosanitary, agronomist and verifier.",
+        "EfficientNet-B0 models trained locally with PyTorch — router, 51 diseases, 9 deficiencies, 18 fruit classes, 14 crops — combined by a learned weighted vote, with a VLM as second opinion.",
+        "Rigorous evaluation: confidence calibration (label smoothing, EMA, ECE), McNemar tests and leave-one-source-out on field photos.",
+        "Treatments from the official Tunisian approved list via hybrid BM25 + bge-m3 retrieval; fertilisers and FAO-56 water needs from SoilGrids and Open-Meteo.",
+        "No LLM writes the answer: every sentence is generated by code, and a verifier agent blocks any response that breaks one of 28 safety rules.",
+        "Responsive React app answering in French or Arabic (RTL), understanding French, Arabic, Darija and Arabizi.",
+      ],
+      fr: [
+        "7 agents spécialisés orchestrés avec LangGraph derrière une API FastAPI : coordinateur, linguistique, identification de la culture, diagnostic, phytosanitaire, agronome et vérificateur.",
+        "Modèles EfficientNet-B0 entraînés en local avec PyTorch — routeur, 51 maladies, 9 carences, 18 classes de fruits, 14 cultures — combinés par un vote pondéré appris, avec un VLM en deuxième avis.",
+        "Évaluation rigoureuse : calibration de la confiance (label smoothing, EMA, ECE), tests de McNemar et leave-one-source-out sur photos de terrain.",
+        "Traitements issus de la liste officielle tunisienne via une recherche hybride BM25 + bge-m3 ; engrais et besoin en eau FAO-56 à partir de SoilGrids et Open-Meteo.",
+        "Aucun LLM n’écrit la réponse : chaque phrase est produite par le code, et un agent vérificateur bloque toute réponse qui enfreint l’une des 28 règles de sécurité.",
+        "Application React responsive répondant en français ou en arabe (RTL), comprenant le français, l’arabe, la darija et l’arabizi.",
+      ],
+    },
+    stack: ["PyTorch", "EfficientNet", "LangGraph", "FastAPI", "Python", "VLM", "bge-m3", "BM25", "SQLite", "React", "TypeScript"],
+    results: {
+      en: [
+        "99.4% test accuracy on 51 disease classes (lab photos)",
+        "Field-photo disease accuracy raised from 52.9% to 82.8%",
+        "89.2% correct crop on field photos with the ensemble + VLM",
+        "Calibration error (ECE) cut from 0.14 to ~0.05",
+        "117 automated tests",
+      ],
+      fr: [
+        "99,4% de précision en test sur 51 classes de maladies (photos de laboratoire)",
+        "Précision sur photos de terrain portée de 52,9% à 82,8%",
+        "89,2% de cultures correctement identifiées sur le terrain avec la combinaison + VLM",
+        "Erreur de calibration (ECE) réduite de 0,14 à ~0,05",
+        "117 tests automatisés",
+      ],
+    },
+    links: { repo: "https://github.com/MaisseneJradi/AgrIA" },
+    featured: true,
+  },
+  {
+    id: "ai-tax-assistant",
+    title: { en: "AI Tax Assistant", fr: "Assistant Fiscal IA" },
+    context: { en: "Internship · Talan · 2026", fr: "Stage · Talan · 2026" },
+    kind: "professional",
+    tags: ["GenAI", "NLP", "Web"],
+    summary: {
+      en: "A 14-agent generative-AI assistant with legal RAG grounding and a deterministic tax engine.",
+      fr: "Un assistant d’IA générative à 14 agents, avec ancrage juridique RAG et moteur fiscal déterministe.",
+    },
+    problem: {
+      en: "Build an AI tax assistant whose answers are grounded in official legal sources and whose tax calculations never depend on the LLM.",
+      fr: "Concevoir un assistant fiscal IA dont les réponses s’appuient sur les sources juridiques officielles et dont les calculs fiscaux ne dépendent jamais du LLM.",
+    },
+    approach: {
+      en: [
+        "14-agent architecture in Python/FastAPI, orchestrated by a state machine.",
+        "100% deterministic tax-calculation engine, isolated from the LLM layer (Mistral, Gemini).",
+        "Legal-grounding RAG with embeddings (MongoDB, Pinecone) over Légifrance, BOFiP and INSEE via MCP.",
+        "Multilingual LangGraph document agent: OCR, translation, extraction, human-in-the-loop.",
+        "React 19 + TanStack Start frontend, JWT auth via httpOnly cookies, GDPR compliance.",
+      ],
+      fr: [
+        "Architecture de 14 agents en Python/FastAPI, orchestrée par machine à états.",
+        "Moteur de calcul fiscal 100% déterministe, isolé de la couche LLM (Mistral, Gemini).",
+        "RAG d’ancrage juridique avec embeddings (MongoDB, Pinecone) sur Légifrance, BOFiP et INSEE via MCP.",
+        "Agent documentaire multilingue LangGraph : OCR, traduction, extraction, human-in-the-loop.",
+        "Frontend React 19 + TanStack Start, authentification JWT via cookies httpOnly, conformité RGPD.",
+      ],
+    },
+    stack: ["Python", "FastAPI", "Mistral", "Gemini", "LangGraph", "MCP", "Pinecone", "MongoDB", "OCR", "React 19", "TanStack Start", "Tailwind CSS", "JWT"],
+    results: {
+      en: ["14 cooperating agents", "741 automated tests", "Tax computations fully deterministic"],
+      fr: ["14 agents coopérants", "741 tests automatisés", "Calculs fiscaux entièrement déterministes"],
+    },
+    links: { repo: "https://github.com/MaisseneJradi/LedgerMind" },
+    featured: true,
+  },
+  {
+    id: "kidai",
+    title: { en: "KidAI — Safe AI Assistant for Kids", fr: "KidAI — Assistant IA Sûr pour Enfants" },
+    context: { en: "Academic team project · 2026", fr: "Projet académique en équipe · 2026" },
+    kind: "academic",
+    tags: ["GenAI", "NLP", "Web"],
+    summary: {
+      en: "Age-adapted generative-AI assistant for 6–14 year-olds, under parental control and grounded in the Tunisian school curriculum.",
+      fr: "Assistant d’IA générative adapté à l’âge (6–14 ans), sous contrôle parental et ancré dans le programme scolaire tunisien.",
+    },
+    problem: {
+      en: "Keep children safe with generative AI without blocking legitimate educational questions — adapt the answer instead of refusing it.",
+      fr: "Protéger les enfants face à l’IA générative sans bloquer les questions éducatives légitimes — adapter la réponse plutôt que la refuser.",
+    },
+    approach: {
+      en: [
+        "Safety layer choosing one of 5 reactions per question: allow, rewrite, redirect, ask an adult (with a parent alert) or block.",
+        "Age-adapted answers from a local open-source LLM (Qwen3 via Ollama).",
+        "RAG over Tunisian national (CNP) textbooks: OCR, lesson-level chunking, bge-m3 embeddings and a Qdrant index.",
+        "FastAPI + PostgreSQL backend with encrypted sensitive fields; React + Vite frontend with a parent space.",
+        "French / Arabic dataset pipeline versioned with DVC, Prometheus + Grafana monitoring, GitHub Actions CI (pytest, Vitest, Playwright).",
+      ],
+      fr: [
+        "Couche de sécurité choisissant l’une des 5 réactions pour chaque question : autoriser, reformuler, réorienter, demander un adulte (avec alerte parent) ou bloquer.",
+        "Réponses adaptées à l’âge par un LLM open source local (Qwen3 via Ollama).",
+        "RAG sur les manuels scolaires nationaux (CNP) : OCR, découpage par leçon, embeddings bge-m3 et index Qdrant.",
+        "Backend FastAPI + PostgreSQL avec chiffrement des données sensibles ; frontend React + Vite avec espace parent.",
+        "Pipeline de données français / arabe versionné avec DVC, monitoring Prometheus + Grafana, CI GitHub Actions (pytest, Vitest, Playwright).",
+      ],
+    },
+    stack: ["Python", "FastAPI", "Ollama", "Qwen3", "Qdrant", "bge-m3", "PostgreSQL", "React", "Vite", "DVC", "Prometheus", "Grafana", "GitHub Actions"],
+    results: { en: [], fr: [] }, // In progress.
+    links: { repo: "https://github.com/MaisseneJradi/KidAI" },
+    featured: true,
+  },
+  {
+    id: "drug-recommendation",
+    title: {
+      en: "Drug Recommendation & Medical Chatbot",
+      fr: "Recommandation de Médicaments & Chatbot Médical",
+    },
+    context: { en: "Internship · Bee Coders · 2025", fr: "Stage · Bee Coders · 2025" },
+    kind: "professional",
+    tags: ["ML", "NLP", "Web"],
+    summary: {
+      en: "Hybrid medication recommender with a multilingual medical NLP pipeline and chatbot.",
+      fr: "Recommandeur hybride de médicaments avec pipeline NLP médical multilingue et chatbot.",
+    },
+    problem: {
+      en: "Recommend medications using efficacy, safety and user feedback, and connect users to a medical chatbot across languages.",
+      fr: "Recommander des médicaments selon l’efficacité, la sécurité et les retours utilisateurs, et relier les utilisateurs à un chatbot médical multilingue.",
+    },
+    approach: {
+      en: [
+        "Hybrid recommendation system combining efficacy, safety and user feedback.",
+        "ClinicalBERT for medical context, Sentence-BERT for semantic similarity.",
+        "MarianMT for real-time translation.",
+        "Flask REST API integrated with a Symfony 7.1 frontend.",
+      ],
+      fr: [
+        "Système de recommandation hybride combinant efficacité, sécurité et retours utilisateurs.",
+        "ClinicalBERT pour le contexte médical, Sentence-BERT pour la similarité sémantique.",
+        "MarianMT pour la traduction en temps réel.",
+        "API REST Flask intégrée à un frontend Symfony 7.1.",
+      ],
+    },
+    stack: ["Python", "ClinicalBERT", "Sentence-BERT", "MarianMT", "Flask", "Symfony 7.1", "REST API"],
+    results: {
+      en: ["Personalized medication suggestions", "Real-time multilingual chatbot connected to the recommender"],
+      fr: ["Suggestions de médicaments personnalisées", "Chatbot multilingue temps réel relié au recommandeur"],
+    },
+    links: {},
+    featured: true,
+  },
+  {
+    id: "hr-data-warehouse",
+    title: { en: "HR Analytics Data Warehouse", fr: "Entrepôt de Données RH" },
+    context: { en: "Internship · Banque de Tunisie · 2025", fr: "Stage · Banque de Tunisie · 2025" },
+    kind: "professional",
+    tags: ["BI", "Data Engineering", "ML"],
+    summary: {
+      en: "End-to-end HR BI: dimensional warehouse, automated ETL, Power BI KPIs and predictive models.",
+      fr: "BI RH de bout en bout : entrepôt dimensionnel, ETL automatisé, KPI Power BI et modèles prédictifs.",
+    },
+    problem: {
+      en: "Give HR management a consolidated, automated view of workforce data spread across 5+ legacy source systems.",
+      fr: "Offrir à la direction RH une vue consolidée et automatisée des données du personnel réparties sur plus de 5 systèmes sources legacy.",
+    },
+    approach: {
+      en: [
+        "Dimensional data warehouse fed by 5+ source systems.",
+        "15+ ETL workflows with Talend and MySQL automating daily extraction.",
+        "Interactive Power BI dashboards with 20+ KPIs for management.",
+        "ML models for turnover prediction and performance forecasting.",
+        "Responsive web interface for department heads’ personalized reports.",
+      ],
+      fr: [
+        "Entrepôt de données dimensionnel alimenté par plus de 5 systèmes sources.",
+        "Plus de 15 workflows ETL avec Talend et MySQL automatisant l’extraction quotidienne.",
+        "Tableaux de bord Power BI interactifs avec plus de 20 KPI pour la direction.",
+        "Modèles de ML pour la prédiction du turnover et la prévision des performances.",
+        "Interface web responsive pour les rapports personnalisés des chefs de département.",
+      ],
+    },
+    stack: ["Talend", "MySQL", "Power BI", "Scikit-learn", "HTML", "CSS", "JavaScript"],
+    results: {
+      en: ["−70% manual processing time", "20+ KPIs tracked in real time", "82% precision on predictive HR models"],
+      fr: ["−70% de temps de traitement manuel", "20+ KPI suivis en temps réel", "82% de précision sur les modèles RH prédictifs"],
+    },
+    links: {},
+    featured: true,
+  },
+  {
+    id: "industrial-sensors",
+    title: {
+      en: "Real-time Industrial Sensor Monitoring",
+      fr: "Surveillance Temps Réel de Capteurs Industriels",
+    },
+    context: { en: "Academic project", fr: "Projet académique" },
+    kind: "academic",
+    tags: ["Big Data", "Data Engineering"],
+    summary: {
+      en: "Kafka + Spark Streaming pipeline with z-score anomaly detection and live dashboards.",
+      fr: "Pipeline Kafka + Spark Streaming avec détection d’anomalies par z-score et dashboards temps réel.",
+    },
+    problem: {
+      en: "Monitor an industrial sensor network (temperature, pressure, vibration) in real time and flag anomalies.",
+      fr: "Surveiller en temps réel un réseau de capteurs industriels (température, pression, vibration) et signaler les anomalies.",
+    },
+    approach: {
+      en: [
+        "Streamed measurements with Kafka.",
+        "Real-time processing with Spark Streaming.",
+        "Z-score anomaly detection, storage on HDFS.",
+        "Live visualization with Streamlit and Dash.",
+      ],
+      fr: [
+        "Streaming des mesures avec Kafka.",
+        "Traitement temps réel via Spark Streaming.",
+        "Détection d’anomalies par z-score, stockage sur HDFS.",
+        "Visualisation temps réel avec Streamlit et Dash.",
+      ],
+    },
+    stack: ["Kafka", "Spark Streaming", "HDFS", "Streamlit", "Dash", "Python"],
+    results: { en: [], fr: [] }, // TODO: add measurable results (throughput, latency…).
+    links: {},
+    featured: true,
+  },
+  {
+    id: "cv-screening",
+    title: {
+      en: "Automated Job-Application Screening",
+      fr: "Filtrage Automatique des Candidatures",
+    },
+    context: { en: "Academic project", fr: "Projet académique" },
+    kind: "academic",
+    tags: ["NLP", "GenAI"],
+    summary: {
+      en: "CV-to-job matching plus an LLM pre-screening chatbot that tailors questions to each candidate.",
+      fr: "Matching CV / poste et chatbot LLM de présélection qui adapte ses questions à chaque profil.",
+    },
+    problem: {
+      en: "Automatically screen applications against job requirements and pre-qualify candidates.",
+      fr: "Filtrer automatiquement les candidatures selon les exigences du poste et présélectionner les candidats.",
+    },
+    approach: {
+      en: [
+        "Matching CVs against job requirements: skills, degrees, experience.",
+        "Pre-screening chatbot generating questions adapted to each profile.",
+      ],
+      fr: [
+        "Matching CV / exigences du poste : compétences, diplômes, expérience.",
+        "Chatbot de présélection générant des questions adaptées au profil.",
+      ],
+    },
+    stack: ["Python", "NLP", "LLM", "Chatbot"],
+    results: { en: [], fr: [] }, // TODO
+    links: {},
+  },
+  {
+    id: "aws-three-tier",
+    title: { en: "Three-tier App on AWS", fr: "Application 3-tiers sur AWS" },
+    context: { en: "Academic project", fr: "Projet académique" },
+    kind: "academic",
+    tags: ["Cloud"],
+    summary: {
+      en: "Highly available three-tier deployment with Auto Scaling, ALB, Multi-AZ RDS and CloudFront.",
+      fr: "Déploiement 3-tiers haute disponibilité avec Auto Scaling, ALB, RDS Multi-AZ et CloudFront.",
+    },
+    problem: {
+      en: "Deploy a three-tier application on AWS with high availability, secure delivery and monitoring.",
+      fr: "Déployer une application 3-tiers sur AWS en haute disponibilité, avec diffusion sécurisée et supervision.",
+    },
+    approach: {
+      en: [
+        "VPC networking, Auto Scaling Groups and an Application Load Balancer.",
+        "RDS Multi-AZ database.",
+        "CloudFront CDN and S3 for static assets.",
+        "CloudWatch monitoring, SSL/TLS via ACM.",
+      ],
+      fr: [
+        "Réseau VPC, Auto Scaling Groups et Application Load Balancer.",
+        "Base de données RDS Multi-AZ.",
+        "CDN CloudFront et S3 pour les ressources statiques.",
+        "Supervision CloudWatch, SSL/TLS via ACM.",
+      ],
+    },
+    stack: ["AWS", "VPC", "EC2", "RDS", "S3", "CloudFront", "CloudWatch", "ACM"],
+    results: { en: [], fr: [] }, // TODO
+    links: {},
+  },
+  {
+    id: "hadoop-cluster",
+    title: { en: "High-Availability Hadoop Cluster", fr: "Cluster Hadoop Haute Disponibilité" },
+    context: { en: "Academic project", fr: "Projet académique" },
+    kind: "academic",
+    tags: ["Big Data"],
+    summary: {
+      en: "5-node Hadoop 3.3.2 cluster with HDFS & YARN high availability and ZooKeeper failover.",
+      fr: "Cluster Hadoop 3.3.2 de 5 nœuds avec haute disponibilité HDFS & YARN et basculement ZooKeeper.",
+    },
+    problem: {
+      en: "Build a multi-node Hadoop cluster that keeps running when a master node fails.",
+      fr: "Construire un cluster Hadoop multi-nœuds qui reste opérationnel en cas de panne d’un nœud maître.",
+    },
+    approach: {
+      en: [
+        "5-node cluster with HDFS and YARN high availability.",
+        "ZooKeeper coordination and automatic failover.",
+        "SSH key authentication and network segmentation.",
+        "Validation with MapReduce jobs.",
+      ],
+      fr: [
+        "Cluster de 5 nœuds avec haute disponibilité HDFS et YARN.",
+        "Coordination ZooKeeper et basculement automatique.",
+        "Authentification par clés SSH et segmentation réseau.",
+        "Validation par des jobs MapReduce.",
+      ],
+    },
+    stack: ["Hadoop 3.3.2", "HDFS", "YARN", "ZooKeeper", "MapReduce", "Linux"],
+    results: {
+      en: ["5 nodes with automatic failover", "Validated with MapReduce jobs"],
+      fr: ["5 nœuds avec basculement automatique", "Validé par des jobs MapReduce"],
+    },
+    links: {},
+  },
+  {
+    id: "cicd-events",
+    title: { en: "CI/CD Pipeline for an Event App", fr: "Pipeline CI/CD — Gestion d’Événements" },
+    context: { en: "Academic project", fr: "Projet académique" },
+    kind: "academic",
+    tags: ["DevOps"],
+    summary: {
+      en: "Jenkins pipeline with tests, SonarQube quality gates, Nexus artifacts, Docker and monitoring.",
+      fr: "Pipeline Jenkins avec tests, qualité SonarQube, artefacts Nexus, Docker et monitoring.",
+    },
+    problem: {
+      en: "Automate testing, quality analysis, packaging and deployment of a Spring Boot event-management application.",
+      fr: "Automatiser les tests, l’analyse qualité, le packaging et le déploiement d’une application Spring Boot de gestion d’événements.",
+    },
+    approach: {
+      en: [
+        "Jenkins pipeline with unit tests (JUnit, Mockito).",
+        "SonarQube quality analysis and Nexus artifact management.",
+        "Docker containerization, deployment with Docker Compose.",
+        "Monitoring with Prometheus and Grafana.",
+      ],
+      fr: [
+        "Pipeline Jenkins avec tests unitaires (JUnit, Mockito).",
+        "Analyse qualité SonarQube et gestion des artefacts Nexus.",
+        "Conteneurisation Docker, déploiement via Docker Compose.",
+        "Monitoring avec Prometheus et Grafana.",
+      ],
+    },
+    stack: ["Jenkins", "Spring Boot", "JUnit", "Mockito", "SonarQube", "Nexus", "Docker", "Docker Compose", "Prometheus", "Grafana"],
+    results: { en: [], fr: [] }, // TODO
+    links: { repo: "https://github.com/MaisseneJradi/projet_devops" },
+  },
+  {
+    id: "ecommerce",
+    title: { en: "E-commerce Platform", fr: "Plateforme E-commerce" },
+    context: { en: "Personal project", fr: "Projet personnel" },
+    kind: "personal",
+    tags: ["Web", "Cloud"],
+    summary: {
+      en: "Django storefront with catalog, cart, orders and authentication, deployed on AWS.",
+      fr: "Boutique Django avec catalogue, panier, commandes et authentification, déployée sur AWS.",
+    },
+    problem: {
+      en: "Build and deploy a complete online store.",
+      fr: "Concevoir et déployer une boutique en ligne complète.",
+    },
+    approach: {
+      en: ["Catalog, cart, orders and authentication.", "Deployment on AWS."],
+      fr: ["Catalogue, panier, commandes et authentification.", "Déploiement sur AWS."],
+    },
+    stack: ["Django", "Bootstrap", "AWS"],
+    results: { en: [], fr: [] }, // TODO
+    links: {},
+  },
+  {
+    id: "movie-app",
+    title: { en: "Movie Management App", fr: "Application de Gestion de Films" },
+    context: { en: "Academic project", fr: "Projet académique" },
+    kind: "academic",
+    tags: ["Web"],
+    summary: {
+      en: "Firebase app on the TMDB API with playlists, an admin area and preference-based matching.",
+      fr: "Application Firebase sur l’API TMDB avec playlists, espace administrateur et matching par préférences.",
+    },
+    problem: {
+      en: "Let users organize movies and discover titles that match their preferences.",
+      fr: "Permettre aux utilisateurs d’organiser leurs films et de découvrir des titres selon leurs préférences.",
+    },
+    approach: {
+      en: ["Playlists and an administrator area.", "Preference-based matching on TMDB data."],
+      fr: ["Playlists et espace administrateur.", "Matching par préférences sur les données TMDB."],
+    },
+    stack: ["Firebase", "TMDB API"],
+    results: { en: [], fr: [] }, // TODO
+    links: {},
+  },
+];
+
+export const skillGroups: SkillGroup[] = [
+  {
+    id: "languages",
+    label: { en: "Languages", fr: "Langages" },
+    items: ["Python", "SQL", "R", "Java", "JavaScript", "PHP", "Dart (Flutter)"],
+  },
+  {
+    id: "genai",
+    label: { en: "Generative AI & LLMs", fr: "IA Générative et LLM" },
+    items: ["LLMs (Mistral, Gemini, Qwen3)", "Local LLMs (Ollama)", "Vision-language models (VLM)", "RAG", "Multi-agent systems", "LangGraph", "MCP (Model Context Protocol)", "Embeddings (bge-m3)", "Vector DBs (Pinecone, Qdrant, MongoDB)", "OCR", "Human-in-the-loop"],
+  },
+  {
+    id: "ml-dl",
+    label: { en: "Machine Learning & Deep Learning", fr: "Machine Learning et Deep Learning" },
+    items: ["PyTorch", "Scikit-learn", "Pandas", "NumPy", "Supervised & unsupervised learning", "Neural networks (MLP, CNN)", "Transfer learning (EfficientNet)", "Feature engineering", "Model evaluation & calibration", "Federated Learning (Flower)", "Time series (ECG, anomaly detection)", "Computer vision (image classification, OpenCV)"],
+  },
+  {
+    id: "nlp",
+    label: { en: "NLP", fr: "NLP" },
+    items: ["ClinicalBERT", "Sentence-BERT", "MarianMT", "Semantic similarity", "Machine translation", "Chatbots"],
+  },
+  {
+    id: "stats",
+    label: { en: "Statistics & Probability", fr: "Statistiques et Probabilités" },
+    items: ["Descriptive & inferential statistics", "Probability distributions", "Estimation & confidence intervals", "Linear & logistic regression", "Multivariate analysis (PCA, CA)", "Sampling", "Statsmodels"],
+  },
+  {
+    id: "data-eng",
+    label: { en: "Data Engineering & Big Data", fr: "Data Engineering et Big Data" },
+    items: ["ETL (Talend, SSIS)", "Data warehousing", "Dimensional modeling", "Apache Spark", "Spark Streaming", "Kafka", "Hadoop (HDFS, YARN)", "MySQL", "SQL Server", "PostgreSQL", "MongoDB", "Firebase", "DVC"],
+  },
+  {
+    id: "bi",
+    label: { en: "Business Intelligence", fr: "Business Intelligence" },
+    items: ["Power BI (DAX, Power Query)", "Data visualization", "Dashboards", "KPIs", "Streamlit", "Dash"],
+  },
+  {
+    id: "cloud-devops",
+    label: { en: "Cloud & DevOps", fr: "Cloud et DevOps" },
+    items: ["AWS (EC2, RDS, S3, VPC, CloudFront, CloudWatch, Auto Scaling, Load Balancer)", "Docker", "Docker Compose", "Jenkins", "GitHub Actions", "CI/CD", "SonarQube", "Nexus", "Prometheus", "Grafana", "Git", "Linux", "Automated testing (JUnit, Mockito, pytest, Playwright)"],
+  },
+  {
+    id: "web",
+    label: { en: "Web Development", fr: "Développement Web" },
+    items: ["FastAPI", "Flask", "Django", "Spring Boot", "Symfony 7.1", "React", "TanStack Start", "Tailwind CSS", "HTML5", "CSS3", "Bootstrap", "REST APIs", "JWT"],
+  },
+  {
+    id: "nocode",
+    label: { en: "No-Code & Automation", fr: "No-Code et Automatisation" },
+    items: ["n8n", "Make", "Airtable", "Tally Forms", "Slack"],
+  },
+];
+
+export const education: Education[] = [
+  {
+    id: "fst",
+    school: "Faculté des Sciences de Tunis (FST)",
+    shortName: "FST",
+    location: { en: "El Manar, Tunisia", fr: "El Manar, Tunisie" },
+    degree: { en: "Engineering Degree in Data Science", fr: "Diplôme d’Ingénieur en Data Science" },
+    note: { en: "3rd (final) year", fr: "3e année" },
+    start: "2024",
+    end: null,
+  },
+  {
+    id: "isi",
+    school: "Institut Supérieur d’Informatique (ISI Ariana)",
+    shortName: "ISI Ariana",
+    location: { en: "Ariana, Tunisia", fr: "Ariana, Tunisie" },
+    degree: { en: "Bachelor’s in Computer Science", fr: "Licence en sciences de l’informatique" },
+    start: "2021",
+    end: "2024",
+  },
+];
+
+// TODO: add `url` (credential links) where available.
+export const certifications: Certification[] = [
+  { id: "nvidia-dl", name: "Fundamentals of Deep Learning", issuer: "NVIDIA", year: "2025" },
+  { id: "aws-cloud", name: "AWS Academy Cloud Foundations", issuer: "AWS Academy", year: "2025" },
+  { id: "cdoss-spark", name: "Big Data Machine Learning with Apache Spark", issuer: "CDOSS", year: "2025" },
+  // TODO: verify issuer (CV line groups it with CDOSS).
+  { id: "hadoop-admin", name: "Hadoop Cluster Installation and Administration", issuer: "CDOSS", year: "2025" },
+  { id: "ms-office", name: "Microsoft Office", issuer: "Microsoft", year: "2023" },
+];
+
+export const languages: Language[] = [
+  { name: { en: "Arabic", fr: "Arabe" }, level: { en: "Native", fr: "Langue maternelle" } },
+  { name: { en: "French", fr: "Français" }, level: { en: "Fluent", fr: "Courant" } },
+  { name: { en: "English", fr: "Anglais" }, level: { en: "Professional", fr: "Professionnel" } },
+  { name: { en: "German", fr: "Allemand" }, level: { en: "Intermediate", fr: "Intermédiaire" } },
+];
+
+export const softSkills: Localized<string[]> = {
+  en: ["Problem solving", "Technical communication", "Teamwork", "Project management", "Adaptability"],
+  fr: ["Résolution de problèmes", "Communication technique", "Travail en équipe", "Gestion de projets", "Adaptabilité"],
+};
+
+/* -------------------------------------------------------------------------- */
+/*                                  UI strings                                */
+/* -------------------------------------------------------------------------- */
+
+export const ui = {
+  nav: {
+    about: { en: "About", fr: "À propos" },
+    experience: { en: "Experience", fr: "Expérience" },
+    projects: { en: "Projects", fr: "Projets" },
+    skills: { en: "Skills", fr: "Compétences" },
+    education: { en: "Education", fr: "Formation" },
+    contact: { en: "Contact", fr: "Contact" },
+  },
+  hero: {
+    viewProjects: { en: "View projects", fr: "Voir les projets" },
+    downloadCv: { en: "Download CV", fr: "Télécharger le CV" },
+    scroll: { en: "Scroll", fr: "Défiler" },
+    available: { en: "Open to PFE internships · Feb 2027", fr: "Disponible pour un PFE · fév. 2027" },
+  },
+  about: {
+    title: { en: "About", fr: "À propos" },
+    strengths: { en: "Key strengths", fr: "Points forts" },
+    languages: { en: "Languages", fr: "Langues" },
+    softSkills: { en: "Soft skills", fr: "Soft skills" },
+  },
+  experience: {
+    title: { en: "Experience", fr: "Expérience" },
+    seeProject: { en: "See project details", fr: "Voir le projet" },
+  },
+  projects: {
+    title: { en: "Selected projects", fr: "Projets sélectionnés" },
+    all: { en: "All", fr: "Tous" },
+    filterLabel: { en: "Filter projects by tag", fr: "Filtrer les projets par thème" },
+    problem: { en: "Problem", fr: "Problème" },
+    approach: { en: "Approach", fr: "Approche" },
+    stack: { en: "Stack", fr: "Stack" },
+    results: { en: "Results", fr: "Résultats" },
+    repo: { en: "Source code", fr: "Code source" },
+    code: { en: "Code", fr: "Code" },
+    demo: { en: "Live demo", fr: "Démo" },
+    open: { en: "Open details", fr: "Voir le détail" },
+    close: { en: "Close", fr: "Fermer" },
+  },
+  skills: { title: { en: "Skills", fr: "Compétences" } },
+  education: {
+    title: { en: "Education & certifications", fr: "Formation & certifications" },
+    certifications: { en: "Certifications", fr: "Certifications" },
+    present: { en: "Present", fr: "Présent" },
+  },
+  contact: {
+    title: { en: "Let’s talk", fr: "Parlons-en" },
+    intro: {
+      en: "Recruiting for an AI / ML internship starting February 2027? I’d love to hear from you.",
+      fr: "Vous recrutez pour un stage IA / ML à partir de février 2027 ? Je serais ravie d’échanger.",
+    },
+    name: { en: "Name", fr: "Nom" },
+    email: { en: "Email", fr: "Email" },
+    message: { en: "Message", fr: "Message" },
+    send: { en: "Send message", fr: "Envoyer" },
+    copyEmail: { en: "Copy email", fr: "Copier l’email" },
+    copied: { en: "Email copied", fr: "Email copié" },
+    errors: {
+      name: { en: "Please enter your name.", fr: "Veuillez indiquer votre nom." },
+      email: { en: "Please enter a valid email.", fr: "Veuillez indiquer un email valide." },
+      message: { en: "Message should be at least 10 characters.", fr: "Le message doit contenir au moins 10 caractères." },
+    },
+    mailtoNote: {
+      en: "This opens your email client with the message prefilled.",
+      fr: "Votre client mail s’ouvrira avec le message prérempli.",
+    },
+    subject: { en: "Portfolio contact", fr: "Contact portfolio" },
+    sending: { en: "Sending…", fr: "Envoi…" },
+    sent: { en: "Thanks — your message has been sent.", fr: "Merci — votre message a bien été envoyé." },
+    failed: {
+      en: "Sending failed. Your email client will open instead.",
+      fr: "L’envoi a échoué. Votre client mail va s’ouvrir.",
+    },
+    labels: {
+      email: { en: "Email", fr: "Email" },
+      linkedin: { en: "LinkedIn", fr: "LinkedIn" },
+      github: { en: "GitHub", fr: "GitHub" },
+      phone: { en: "Phone", fr: "Téléphone" },
+      location: { en: "Location", fr: "Localisation" },
+    },
+  },
+  command: {
+    trigger: { en: "Search or jump to…", fr: "Rechercher ou aller à…" },
+    title: { en: "Command palette", fr: "Palette de commandes" },
+    placeholder: { en: "Type a command or section…", fr: "Tapez une commande ou une section…" },
+    sections: { en: "Sections", fr: "Sections" },
+    actions: { en: "Actions", fr: "Actions" },
+    links: { en: "Links", fr: "Liens" },
+    toggleTheme: { en: "Toggle theme", fr: "Changer de thème" },
+    switchLanguage: { en: "Passer en français", fr: "Switch to English" },
+    openLinkedIn: { en: "Open LinkedIn", fr: "Ouvrir LinkedIn" },
+    openGitHub: { en: "Open GitHub", fr: "Ouvrir GitHub" },
+    empty: { en: "No results.", fr: "Aucun résultat." },
+  },
+  a11y: {
+    skipToContent: { en: "Skip to content", fr: "Aller au contenu" },
+    openMenu: { en: "Open menu", fr: "Ouvrir le menu" },
+    closeMenu: { en: "Close menu", fr: "Fermer le menu" },
+    toggleTheme: { en: "Toggle dark mode", fr: "Basculer le mode sombre" },
+    switchLanguage: { en: "Switch language to French", fr: "Passer le site en anglais" },
+    primaryNav: { en: "Primary", fr: "Principale" },
+    backToTop: { en: "Back to top", fr: "Retour en haut" },
+  },
+  footer: {
+    builtWith: { en: "Built with Next.js, Tailwind CSS and Framer Motion.", fr: "Réalisé avec Next.js, Tailwind CSS et Framer Motion." },
+  },
+} as const;
