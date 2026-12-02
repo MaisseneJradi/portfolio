@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowRight, Download, Mail, MapPin } from "lucide-react";
+import { ArrowDown, ArrowRight, Download, Mail, MapPin, Phone } from "lucide-react";
 import { contact, identity, ui } from "@/data/profile";
 import { useT } from "@/lib/i18n";
 import { ctaVariants } from "@/components/ui/cta";
@@ -15,6 +15,9 @@ export function Hero() {
     { href: contact.linkedin, label: t(ui.contact.labels.linkedin), icon: LinkedInIcon },
     ...(contact.github ? [{ href: contact.github, label: t(ui.contact.labels.github), icon: GitHubIcon }] : []),
     { href: `mailto:${contact.email}`, label: `${t(ui.contact.labels.email)} — ${contact.email}`, icon: Mail },
+    ...(contact.phone.public
+      ? [{ href: `tel:${contact.phone.value.replace(/\s/g, "")}`, label: `${t(ui.contact.labels.phone)} — ${contact.phone.value}`, icon: Phone }]
+      : []),
   ];
 
   return (
@@ -73,19 +76,22 @@ export function Hero() {
                 </a>
               </Magnetic>
             )}
-            {socials.map(({ href, label, icon: Icon }) => (
-              <a
-                key={href}
-                href={href}
-                target={href.startsWith("http") ? "_blank" : undefined}
-                rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
-                aria-label={label}
-                title={label}
-                className={ctaVariants({ variant: "outline", size: "icon-lg" })}
-              >
-                <Icon />
-              </a>
-            ))}
+            {/* Contact icons stay together: on narrow screens the whole row wraps, never a lone icon. */}
+            <div className="flex items-center gap-2.5 sm:gap-3">
+              {socials.map(({ href, label, icon: Icon }) => (
+                <a
+                  key={href}
+                  href={href}
+                  target={href.startsWith("http") ? "_blank" : undefined}
+                  rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
+                  aria-label={label}
+                  title={label}
+                  className={ctaVariants({ variant: "outline", size: "icon-lg" })}
+                >
+                  <Icon />
+                </a>
+              ))}
+            </div>
           </div>
         </div>
       </div>

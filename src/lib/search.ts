@@ -199,6 +199,7 @@ function buildEntries(locale: Locale): Entry[] {
       contact.email,
       displayUrl(contact.linkedin),
       ...(contact.github ? [displayUrl(contact.github)] : []),
+      ...(contact.phone.public ? [contact.phone.value] : []),
       identity.location[locale],
     ],
     extra: [ui.contact.intro[alt], identity.availability[alt], identity.location[alt], "email linkedin github"].join(" "),

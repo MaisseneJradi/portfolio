@@ -141,8 +141,8 @@ export const identity: Identity = {
   firstName: "Maissene",
   lastName: "Jradi",
   headline: {
-    en: "Data Science Engineering Student — Generative & Agentic AI, Deep Learning, Computer Vision",
-    fr: "Étudiante Ingénieure en Data Science — IA Générative & Agentique, Deep Learning, Vision par ordinateur",
+    en: "Final-Year Data Science Engineering Student",
+    fr: "Étudiante Ingénieure en Dernière Année de Data Science",
   },
   tagline: {
     en: "From data pipelines to multi-agent LLM systems — I build AI that is grounded in real data and engineered to be trusted.",
@@ -165,7 +165,7 @@ export const identity: Identity = {
 
 export const contact: Contact = {
   email: "maissenejradi1@gmail.com",
-  phone: { value: "+216 53 660 087", public: false },
+  phone: { value: "+216 53 660 087", public: true },
   linkedin: "https://www.linkedin.com/in/maissene-jradi-863b83368",
   github: "https://github.com/MaisseneJradi",
   formEndpoint: undefined, // TODO (optional): Formspree / Web3Forms endpoint.
@@ -225,8 +225,8 @@ export const about = {
       id: "production",
       title: { en: "Production & MLOps", fr: "Mise en production & MLOps" },
       proof: {
-        en: "FastAPI services, 741 automated tests, Docker and CI/CD (Jenkins, GitHub Actions), Prometheus + Grafana monitoring, AWS deployments.",
-        fr: "Services FastAPI, 741 tests automatisés, Docker et CI/CD (Jenkins, GitHub Actions), monitoring Prometheus + Grafana, déploiements AWS.",
+        en: "FastAPI services, Docker and CI/CD (Jenkins, GitHub Actions), Prometheus + Grafana monitoring, AWS deployments.",
+        fr: "Services FastAPI, Docker et CI/CD (Jenkins, GitHub Actions), monitoring Prometheus + Grafana, déploiements AWS.",
       },
       tools: ["FastAPI", "Docker", "CI/CD", "AWS", "Grafana"],
     },
@@ -276,12 +276,12 @@ export const experiences: Experience[] = [
       en: [
         "Designed a 14-agent architecture in Python/FastAPI, orchestrated by a state machine, with a 100% deterministic tax-calculation engine isolated from the LLM layer (Mistral, Gemini).",
         "Built a legal-grounding RAG pipeline with embeddings (MongoDB, Pinecone) and official sources — Légifrance, BOFiP and INSEE — via MCP, plus a multilingual LangGraph document agent with OCR, translation, extraction and human-in-the-loop.",
-        "Developed the frontend with React 19, TanStack Start and Tailwind CSS, with JWT authentication via httpOnly cookies, GDPR compliance and 741 automated tests.",
+        "Developed the frontend with React 19, TanStack Start and Tailwind CSS, with JWT authentication via httpOnly cookies and GDPR compliance.",
       ],
       fr: [
         "Conception d’une architecture multi-agents de 14 agents en Python/FastAPI, orchestrée par machine à états, avec un moteur de calcul fiscal 100% déterministe isolé de la couche LLM (Mistral, Gemini).",
         "Développement d’un pipeline RAG d’ancrage juridique avec embeddings (MongoDB, Pinecone) et sources officielles Légifrance, BOFiP et INSEE via MCP, ainsi que d’un agent documentaire multilingue LangGraph intégrant OCR, traduction, extraction et human-in-the-loop.",
-        "Développement du frontend avec React 19, TanStack Start et Tailwind CSS, authentification JWT via cookies httpOnly, conformité RGPD et mise en place de 741 tests automatisés.",
+        "Développement du frontend avec React 19, TanStack Start et Tailwind CSS, authentification JWT via cookies httpOnly et conformité RGPD.",
       ],
     },
     stack: ["Python", "FastAPI", "Mistral", "Gemini", "LangGraph", "MCP", "Pinecone", "MongoDB", "React 19", "TanStack Start", "Tailwind CSS"],
@@ -457,8 +457,8 @@ export const projects: Project[] = [
     },
     stack: ["Python", "FastAPI", "Mistral", "Gemini", "LangGraph", "MCP", "Pinecone", "MongoDB", "OCR", "React 19", "TanStack Start", "Tailwind CSS", "JWT"],
     results: {
-      en: ["14 cooperating agents", "741 automated tests", "Tax computations fully deterministic"],
-      fr: ["14 agents coopérants", "741 tests automatisés", "Calculs fiscaux entièrement déterministes"],
+      en: ["14 cooperating agents", "Tax computations fully deterministic"],
+      fr: ["14 agents coopérants", "Calculs fiscaux entièrement déterministes"],
     },
     links: { repo: "https://github.com/MaisseneJradi/LedgerMind" },
     featured: true,
