@@ -12,8 +12,8 @@ export function Education() {
 
   return (
     <Section id="education" title={ui.education.title}>
-      <div className="grid grid-cols-1 gap-16 lg:grid-cols-2 lg:gap-12">
-        <ol className="space-y-10">
+      <div className="grid grid-cols-1 gap-12 md:gap-16 lg:grid-cols-2 lg:gap-12">
+        <ol className="space-y-8 md:space-y-10">
           {education.map((item, index) => (
             <li key={item.id}>
               <Reveal delay={index * 0.08} className="border-t pt-6">
@@ -24,8 +24,8 @@ export function Education() {
                   <span aria-hidden> · </span>
                   {t(item.location)}
                 </p>
-                <h3 className="mt-3 font-display text-3xl leading-tight md:text-4xl">{t(item.degree)}</h3>
-                <p className="mt-2 text-lg text-muted-foreground">{item.school}</p>
+                <h3 className="mt-3 font-display text-[1.75rem] leading-tight md:text-4xl">{t(item.degree)}</h3>
+                <p className="mt-2 text-muted-foreground md:text-lg">{item.school}</p>
                 {item.note && <Chip tone="brand" className="mt-4">{t(item.note)}</Chip>}
               </Reveal>
             </li>

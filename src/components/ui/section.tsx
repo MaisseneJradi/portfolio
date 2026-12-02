@@ -23,15 +23,15 @@ export function Section({ id, title, children, className, aside }: SectionProps)
   const headingId = `${id}-heading`;
 
   return (
-    <section id={id} aria-labelledby={headingId} className={cn("container-page py-24 md:py-32", className)}>
-      <Reveal className="mb-12 flex flex-col gap-6 md:mb-16 md:flex-row md:items-end md:justify-between">
+    <section id={id} aria-labelledby={headingId} className={cn("container-page py-14 md:py-32", className)}>
+      <Reveal className="mb-10 flex flex-col gap-6 md:mb-16 md:flex-row md:items-end md:justify-between">
         <div>
-          <p className="mb-4 font-mono text-xs tracking-[0.2em] text-muted-foreground uppercase">
+          <p className="mb-3 font-mono text-xs md:mb-4 tracking-[0.2em] text-muted-foreground uppercase">
             <span className="text-brand">{pad(sectionNumber(id))}</span>
             <span aria-hidden> / </span>
             {label && t(label)}
           </p>
-          <h2 id={headingId} className="font-display text-5xl leading-[0.95] tracking-tight text-balance md:text-7xl">
+          <h2 id={headingId} className="font-display text-[2.75rem] leading-[0.95] sm:text-5xl tracking-tight text-balance md:text-7xl">
             {t(title)}
           </h2>
         </div>

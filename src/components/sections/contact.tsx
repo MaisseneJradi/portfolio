@@ -110,12 +110,12 @@ export function Contact() {
 
   return (
     <Section id="contact" title={ui.contact.title}>
-      <div className="grid grid-cols-1 gap-16 lg:grid-cols-12 lg:gap-12">
+      <div className="grid grid-cols-1 gap-10 md:gap-16 lg:grid-cols-12 lg:gap-12">
         <Reveal className="lg:col-span-5">
-          <p className="font-display text-3xl leading-tight text-balance">{t(ui.contact.intro)}</p>
+          <p className="font-display text-[1.75rem] leading-tight text-balance md:text-3xl">{t(ui.contact.intro)}</p>
           <p className="mt-4 text-muted-foreground">{t(identity.availability)}</p>
 
-          <ul className="mt-10 border-b">
+          <ul className="mt-8 border-b md:mt-10">
             {links.map(({ label, value, href, icon: Icon }) => (
               <li key={href} className="border-t">
                 <a
@@ -125,14 +125,14 @@ export function Contact() {
                   className="group flex items-center gap-4 py-4"
                 >
                   <Icon aria-hidden className="size-4 text-muted-foreground transition-colors group-hover:text-brand" />
-                  <span className="w-20 font-mono text-xs tracking-wider text-muted-foreground uppercase">{label}</span>
-                  <span className="truncate underline-offset-4 group-hover:underline">{value}</span>
+                  <span className="hidden w-20 shrink-0 font-mono text-xs tracking-wider text-muted-foreground uppercase sm:inline">{label}</span>
+                  <span className="min-w-0 truncate text-[15px] underline-offset-4 group-hover:underline sm:text-base">{value}</span>
                 </a>
               </li>
             ))}
             <li className="flex items-center gap-4 border-t py-4">
               <MapPin aria-hidden className="size-4 text-muted-foreground" />
-              <span className="w-20 font-mono text-xs tracking-wider text-muted-foreground uppercase">{t(ui.contact.labels.location)}</span>
+              <span className="hidden w-20 font-mono text-xs tracking-wider text-muted-foreground uppercase sm:inline">{t(ui.contact.labels.location)}</span>
               <span>{t(identity.location)}</span>
             </li>
           </ul>
@@ -144,7 +144,7 @@ export function Contact() {
         </Reveal>
 
         <Reveal delay={0.1} className="lg:col-span-7">
-          <form noValidate onSubmit={handleSubmit} className="space-y-6 rounded-2xl border bg-card p-6 md:p-10">
+          <form noValidate onSubmit={handleSubmit} className="space-y-5 rounded-2xl border bg-card p-5 md:space-y-6 md:p-10">
             <div className="grid gap-6 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="contact-name">{t(ui.contact.name)}</Label>
@@ -159,7 +159,7 @@ export function Contact() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="contact-message">{t(ui.contact.message)}</Label>
-              <Textarea {...fieldProps("message")} required rows={6} className="min-h-40" />
+              <Textarea {...fieldProps("message")} required rows={5} className="min-h-32 md:min-h-40" />
               {fieldError("message")}
             </div>
 

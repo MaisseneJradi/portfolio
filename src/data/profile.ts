@@ -871,6 +871,8 @@ export const ui = {
   experience: {
     title: { en: "Experience", fr: "Expérience" },
     seeProject: { en: "See project details", fr: "Voir le projet" },
+    showMore: { en: "Show more", fr: "Voir plus" },
+    showLess: { en: "Show less", fr: "Voir moins" },
   },
   projects: {
     title: { en: "Selected projects", fr: "Projets sélectionnés" },
@@ -885,6 +887,8 @@ export const ui = {
     demo: { en: "Live demo", fr: "Démo" },
     open: { en: "Open details", fr: "Voir le détail" },
     close: { en: "Close", fr: "Fermer" },
+    showAll: { en: "Show all projects", fr: "Voir tous les projets" },
+    showLess: { en: "Show fewer projects", fr: "Voir moins de projets" },
   },
   skills: { title: { en: "Skills", fr: "Compétences" } },
   education: {

@@ -28,7 +28,7 @@ export function ProjectCard({ project, index, onOpen }: { project: Project; inde
       onClick={onOpen}
       onPointerMove={trackSpotlight}
       className={cn(
-        "group relative flex h-full w-full flex-col overflow-hidden rounded-2xl border bg-card p-6 text-left transition-[transform,border-color,box-shadow] duration-500 ease-out md:p-8",
+        "group relative flex h-full w-full flex-col overflow-hidden rounded-2xl border bg-card p-5 text-left transition-[transform,border-color,box-shadow] duration-500 ease-out md:p-8",
         "hover:-translate-y-1 hover:border-foreground/20 hover:shadow-[0_24px_60px_-30px_rgb(0_0_0/0.5)] motion-reduce:hover:translate-y-0",
       )}
     >
@@ -53,12 +53,12 @@ export function ProjectCard({ project, index, onOpen }: { project: Project; inde
         </span>
       </span>
 
-      <span className={cn("relative mt-8 font-display leading-[1.05] text-balance", project.featured ? "text-3xl md:text-4xl" : "text-2xl md:text-3xl")}>
+      <span className={cn("relative mt-5 font-display leading-[1.05] text-balance md:mt-8", project.featured ? "text-[1.75rem] md:text-4xl" : "text-2xl md:text-3xl")}>
         {t(project.title)}
       </span>
       <span className="relative mt-3 text-sm leading-relaxed text-muted-foreground">{t(project.summary)}</span>
 
-      <span className="relative mt-auto flex flex-wrap gap-2 pt-8">
+      <span className="relative mt-auto flex flex-wrap gap-1.5 pt-6 md:gap-2 md:pt-8">
         {project.tags.map((tag) => (
           <Chip key={tag} tone="brand">
             {tag}
