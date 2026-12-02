@@ -30,7 +30,7 @@ export function Portrait({ className }: { className?: string }) {
       <img
         src={photo.src}
         srcSet={photo.srcSet}
-        sizes="(min-width: 1280px) 21rem, (min-width: 1024px) 19rem, 10rem"
+        sizes="(min-width: 1280px) 21rem, (min-width: 1024px) 19rem, (min-width: 640px) 10rem, 7rem"
         width={photo.width}
         height={photo.height}
         alt={t(photo.alt)}

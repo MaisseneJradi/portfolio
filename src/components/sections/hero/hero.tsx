@@ -17,39 +17,47 @@ export function Hero() {
   ];
 
   return (
-    <section id="top" aria-labelledby="hero-heading" className="relative isolate flex min-h-svh items-center overflow-hidden pt-20 pb-24 lg:pt-24 lg:pb-28">
+    <section id="top" aria-labelledby="hero-heading" className="relative isolate flex items-start overflow-hidden pt-24 pb-24 lg:min-h-svh lg:items-center lg:pb-28">
       <div aria-hidden className="bg-grid absolute inset-0 -z-20 opacity-70" />
       <NeuralField className="absolute inset-0 -z-10 size-full" />
       <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-48 bg-linear-to-b from-transparent to-background" />
 
-      <div className="container-page grid grid-cols-1 items-center gap-x-12 gap-y-6 lg:grid-cols-[minmax(0,1fr)_19rem] xl:grid-cols-[minmax(0,1fr)_21rem]">
-        <Portrait className="animate-rise mx-auto w-48 sm:w-56 lg:order-last lg:mx-0 lg:w-full" />
+      {/*
+        Named areas keep a single portrait in the DOM:
+        phones   → badge on top, name + small photo side by side, then the rest;
+        desktop  → text on the left, photo spanning the right column.
+      */}
+      <div className="container-page grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 [grid-template-areas:'badge_badge'_'name_photo'_'rest_rest'] sm:gap-x-8 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-x-12 lg:[grid-template-areas:'badge_photo'_'name_photo'_'rest_photo'] xl:grid-cols-[minmax(0,1fr)_21rem]">
+        <p className="animate-rise mb-7 inline-flex items-center gap-2.5 justify-self-start rounded-full border bg-background/60 px-3.5 py-1.5 font-mono text-[11px] tracking-wider text-muted-foreground uppercase backdrop-blur-sm [grid-area:badge] lg:mb-8 lg:self-end">
+          <span className="relative flex size-2">
+            <span className="absolute inline-flex size-full animate-ping rounded-full bg-brand opacity-60 motion-reduce:hidden" />
+            <span className="relative inline-flex size-2 rounded-full bg-brand" />
+          </span>
+          {t(ui.hero.available)}
+        </p>
 
-        <div className="min-w-0 text-center lg:text-left">
-          <p className="animate-rise mb-6 inline-flex lg:mb-8 items-center gap-2.5 rounded-full border bg-background/60 px-3.5 py-1.5 font-mono text-[11px] tracking-wider text-muted-foreground uppercase backdrop-blur-sm">
-            <span className="relative flex size-2">
-              <span className="absolute inline-flex size-full animate-ping rounded-full bg-brand opacity-60 motion-reduce:hidden" />
-              <span className="relative inline-flex size-2 rounded-full bg-brand" />
-            </span>
-            {t(ui.hero.available)}
-          </p>
+        <h1
+          id="hero-heading"
+          className="font-display text-[clamp(3.25rem,15vw,7.5rem)] leading-[0.82] tracking-[-0.03em] [grid-area:name] lg:text-[clamp(4rem,11vw,10rem)]"
+        >
+          {identity.firstName}
+          <br />
+          <span className="italic">{identity.lastName}</span>
+          <span className="text-brand">.</span>
+        </h1>
 
-          <h1 id="hero-heading" className="font-display text-[clamp(4rem,18vw,11rem)] leading-[0.82] lg:text-[clamp(4rem,11vw,10rem)] tracking-[-0.03em]">
-            {identity.firstName}
-            <br />
-            <span className="italic">{identity.lastName}</span>
-            <span className="text-brand">.</span>
-          </h1>
+        <Portrait className="animate-rise w-28 [grid-area:photo] sm:w-40 lg:w-full" />
 
-          <p className="animate-rise mx-auto mt-6 max-w-sm font-mono text-[11px] leading-relaxed tracking-[0.14em] text-muted-foreground uppercase sm:max-w-2xl lg:mx-0 lg:mt-8 lg:text-xs lg:tracking-[0.16em]" style={{ animationDelay: "120ms" }}>
+        <div className="min-w-0 [grid-area:rest] lg:self-start">
+          <p className="animate-rise mt-7 max-w-2xl font-mono text-[11px] leading-relaxed tracking-[0.14em] text-muted-foreground uppercase lg:mt-8 lg:text-xs lg:tracking-[0.16em]" style={{ animationDelay: "120ms" }}>
             {t(identity.headline)}
           </p>
 
-          <p className="animate-rise mx-auto mt-4 max-w-md text-lg leading-snug text-balance sm:max-w-2xl md:text-2xl lg:mx-0 lg:mt-5" style={{ animationDelay: "200ms" }}>
+          <p className="animate-rise mt-4 max-w-2xl text-lg leading-snug text-balance md:text-2xl lg:mt-5" style={{ animationDelay: "200ms" }}>
             {t(identity.tagline)}
           </p>
 
-          <div className="animate-rise mt-8 flex flex-wrap items-center justify-center gap-3 lg:mt-10 lg:justify-start" style={{ animationDelay: "280ms" }}>
+          <div className="animate-rise mt-8 flex flex-wrap items-center gap-3 lg:mt-10" style={{ animationDelay: "280ms" }}>
             <Magnetic>
               <a href="#projects" className={ctaVariants()}>
                 {t(ui.hero.viewProjects)}
