@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { m, useScroll, useSpring } from "framer-motion";
 import { ArrowUpRight, ChevronDown } from "lucide-react";
 import { experiences, ui } from "@/data/profile";
@@ -11,6 +11,7 @@ import { Reveal } from "@/components/ui/reveal";
 import { Chip } from "@/components/ui/chip";
 import { useProjectDialog } from "@/components/sections/projects/project-dialog";
 import { cn } from "@/lib/utils";
+import { EXPAND_EXPERIENCE_EVENT } from "@/lib/search-target";
 
 const MOBILE_HIGHLIGHTS = 2;
 
@@ -25,6 +26,16 @@ export function Experience() {
   const [expanded, setExpanded] = useState<string[]>([]);
   const toggle = (id: string) => setExpanded((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]));
 
+  // A search result pointing at an entry unfolds its bullets first.
+  useEffect(() => {
+    const onExpand = (event: Event) => {
+      const id = (event as CustomEvent<string>).detail;
+      setExpanded((ids) => (ids.includes(id) ? ids : [...ids, id]));
+    };
+    window.addEventListener(EXPAND_EXPERIENCE_EVENT, onExpand);
+    return () => window.removeEventListener(EXPAND_EXPERIENCE_EVENT, onExpand);
+  }, []);
+
   return (
     <Section id="experience" title={ui.experience.title}>
       <ol ref={listRef} className="relative space-y-12 pl-7 md:space-y-20 md:pl-14">
@@ -36,7 +47,7 @@ export function Experience() {
         />
 
         {experiences.map((item) => (
-          <li key={item.id} className="relative">
+          <li key={item.id} id={`experience-${item.id}`} className="relative">
             <span aria-hidden className="absolute top-2 -left-7 size-[11px] rounded-full border-2 border-brand bg-background md:-left-14 md:size-[19px] md:border-[3px]" />
             <Reveal className="grid grid-cols-1 gap-2 md:grid-cols-[12rem_1fr] md:gap-10">
               <div className="font-mono text-xs leading-relaxed tracking-wider text-muted-foreground uppercase">

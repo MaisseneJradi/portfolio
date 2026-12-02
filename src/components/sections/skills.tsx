@@ -13,7 +13,7 @@ export function Skills() {
     <Section id="skills" title={ui.skills.title}>
       <div className="border-b">
         {skillGroups.map((group, index) => (
-          <Reveal key={group.id} y={12} className="group grid grid-cols-1 gap-3 border-t py-5 md:grid-cols-12 md:gap-8 md:py-7">
+          <Reveal key={group.id} id={`skills-${group.id}`} y={12} className="group grid grid-cols-1 gap-3 border-t py-5 md:grid-cols-12 md:gap-8 md:py-7">
             <h3 className="flex items-baseline gap-4 md:col-span-4">
               <span className="font-mono text-xs text-muted-foreground transition-colors group-hover:text-brand">{pad(index + 1)}</span>
               <span className="font-display text-[1.375rem] leading-tight md:text-3xl">{t(group.label)}</span>

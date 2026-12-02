@@ -55,7 +55,15 @@ export interface Contact {
   formEndpoint?: string;
 }
 
+export interface Principle {
+  id: string;
+  title: Localized;
+  text: Localized;
+}
+
 export interface Strength {
+  /** Core tools shown under the proof. */
+  tools: string[];
   id: string;
   title: Localized;
   proof: Localized;
@@ -133,16 +141,16 @@ export const identity: Identity = {
   firstName: "Maissene",
   lastName: "Jradi",
   headline: {
-    en: "Data Science Engineering Student — Generative AI, Machine Learning, Data Engineering",
-    fr: "Étudiante Ingénieure en Data Science — IA Générative, Machine Learning, Data Engineering",
+    en: "Data Science Engineering Student — Generative & Agentic AI, Deep Learning, Computer Vision",
+    fr: "Étudiante Ingénieure en Data Science — IA Générative & Agentique, Deep Learning, Vision par ordinateur",
   },
   tagline: {
     en: "From data pipelines to multi-agent LLM systems — I build AI that is grounded in real data and engineered to be trusted.",
     fr: "Des pipelines de données aux systèmes LLM multi-agents — je conçois une IA ancrée dans les données réelles et pensée pour inspirer confiance.",
   },
   availability: {
-    en: "Looking for a 6-month end-of-studies internship (PFE) in AI / ML / Computer Vision, starting February 2027.",
-    fr: "À la recherche d’un stage de fin d’études (PFE) de 6 mois en IA / ML / Vision par ordinateur, à partir de février 2027.",
+    en: "Looking for a 6-month end-of-studies internship (PFE) in AI — deep learning, agentic AI, generative AI or computer vision — starting February 2027.",
+    fr: "À la recherche d’un stage de fin d’études (PFE) de 6 mois en IA — deep learning, IA agentique, IA générative ou vision par ordinateur — à partir de février 2027.",
   },
   location: { en: "Tunis, Tunisia", fr: "Tunis, Tunisie" },
   photo: {
@@ -168,55 +176,88 @@ export const about = {
     en: "Final-year Data Science engineering student at the Faculty of Sciences of Tunis, with hands-on experience in generative AI (LLMs, RAG, multi-agent systems), scalable data solutions, predictive modeling, Power BI dashboards and ETL pipelines. Skilled in cloud computing (AWS), NLP, Big Data and full-stack development, with strong analytical and complex problem-solving abilities.",
     fr: "Élève-ingénieure en dernière année du cycle d’ingénieur en Data Science à la Faculté des Sciences de Tunis, avec une expérience pratique en IA générative (LLM, RAG, systèmes multi-agents), en conception de solutions de données scalables, en développement de modèles prédictifs, en création de dashboards Power BI et en pipelines ETL. Compétente en cloud computing (AWS), NLP, Big Data et développement full-stack, avec une forte capacité d’analyse et de résolution de problèmes complexes.",
   } satisfies Localized,
-  /** Short narrative built only from the CV timeline. */
+  /** Positioning statement, shown large at the top of the section. */
+  lead: {
+    en: "I build AI systems end to end — from raw data to models in production — with an obsession for reliability.",
+    fr: "Je conçois des systèmes d’IA de bout en bout — de la donnée brute au modèle en production — avec une obsession pour la fiabilité.",
+  } satisfies Localized,
+  /** What I do → what I'm looking for. */
   story: {
     en: [
-      "I started with a Bachelor’s in Computer Science at ISI Ariana and a first internship building websites in HTML, JavaScript and PHP.",
-      "I then moved into data: an HR data warehouse, ETL workflows and Power BI dashboards at Banque de Tunisie, followed by a multilingual medical NLP system at Bee Coders.",
-      "Most recently at Talan, I designed a 14-agent generative-AI tax assistant with legal RAG grounding and a deterministic calculation engine.",
-      "On my own, I built AgrIA, a multi-agent plant doctor whose computer-vision models I trained, calibrated and evaluated end to end — and I now want to go deeper into AI, ML and computer vision.",
+      "Final-year Data Science engineering student at FST, I work across the whole chain: data pipelines and warehouses, deep learning and computer vision, then LLM agents and RAG systems that turn models into usable products.",
+      "Next step: a 6-month end-of-studies internship (PFE) in AI — deep learning, agentic AI, generative AI or computer vision — starting February 2027.",
     ],
     fr: [
-      "J’ai commencé par une Licence en sciences de l’informatique à l’ISI Ariana et un premier stage de développement web en HTML, JavaScript et PHP.",
-      "Je me suis ensuite orientée vers la donnée : un entrepôt de données RH, des workflows ETL et des tableaux de bord Power BI à la Banque de Tunisie, puis un système NLP médical multilingue chez Bee Coders.",
-      "Plus récemment chez Talan, j’ai conçu un assistant fiscal d’IA générative à 14 agents, avec ancrage juridique par RAG et moteur de calcul déterministe.",
-      "En parallèle, j’ai réalisé AgrIA, un médecin des plantes multi-agents dont j’ai entraîné, calibré et évalué moi-même les modèles de vision — je souhaite désormais approfondir l’IA, le ML et la vision par ordinateur.",
+      "Élève-ingénieure en dernière année de Data Science à la FST, je travaille sur toute la chaîne : pipelines et entrepôts de données, deep learning et vision par ordinateur, puis agents LLM et systèmes RAG qui transforment les modèles en produits utilisables.",
+      "Prochaine étape : un stage de fin d’études (PFE) de 6 mois en IA — deep learning, IA agentique, IA générative ou vision par ordinateur — à partir de février 2027.",
     ],
   } satisfies Localized<string[]>,
+  /** Ordered along the data → AI lifecycle. */
   strengths: [
     {
-      id: "genai",
-      title: { en: "Generative AI & LLM systems", fr: "IA générative & systèmes LLM" },
-      proof: {
-        en: "Multi-agent architecture, RAG grounding, LangGraph, MCP — 14 agents, 741 automated tests.",
-        fr: "Architecture multi-agents, ancrage RAG, LangGraph, MCP — 14 agents, 741 tests automatisés.",
-      },
-    },
-    {
-      id: "ml-nlp",
-      title: { en: "ML, computer vision & NLP", fr: "ML, vision par ordinateur & NLP" },
-      proof: {
-        en: "EfficientNet plant-disease models (99.4% lab accuracy), ClinicalBERT / Sentence-BERT / MarianMT, HR turnover prediction.",
-        fr: "Modèles EfficientNet de maladies des plantes (99,4% en laboratoire), ClinicalBERT / Sentence-BERT / MarianMT, prédiction du turnover RH.",
-      },
-    },
-    {
       id: "data",
-      title: { en: "Data engineering & BI", fr: "Data engineering & BI" },
+      title: { en: "Data engineering", fr: "Data engineering" },
       proof: {
-        en: "Data warehouse fed by 5+ sources, 15+ ETL workflows, −70% manual processing time, 20+ KPI dashboards.",
-        fr: "Entrepôt de données alimenté par 5+ sources, 15+ workflows ETL, −70% de traitement manuel, 20+ KPI.",
+        en: "HR data warehouse fed by 5+ sources, 15+ ETL workflows (−70% manual processing), real-time Kafka + Spark Streaming pipeline.",
+        fr: "Entrepôt de données RH alimenté par 5+ sources, 15+ workflows ETL (−70% de traitement manuel), pipeline temps réel Kafka + Spark Streaming.",
       },
+      tools: ["SQL", "Talend", "Spark", "Kafka", "Power BI"],
     },
     {
-      id: "cloud",
-      title: { en: "Cloud, Big Data & DevOps", fr: "Cloud, Big Data & DevOps" },
+      id: "ml-cv",
+      title: { en: "Deep learning & computer vision", fr: "Deep learning & vision par ordinateur" },
       proof: {
-        en: "Highly available AWS deployments, 5-node Hadoop cluster, Kafka + Spark Streaming, Jenkins CI/CD.",
-        fr: "Déploiements AWS haute disponibilité, cluster Hadoop 5 nœuds, Kafka + Spark Streaming, CI/CD Jenkins.",
+        en: "EfficientNet models trained with PyTorch (99.4% on 51 disease classes), calibrated and validated on field photos; HR turnover prediction (82% precision).",
+        fr: "Modèles EfficientNet entraînés avec PyTorch (99,4% sur 51 classes de maladies), calibrés et validés sur photos de terrain ; prédiction du turnover RH (82% de précision).",
       },
+      tools: ["PyTorch", "Scikit-learn", "EfficientNet", "Pandas"],
+    },
+    {
+      id: "genai",
+      title: { en: "Generative AI & agents", fr: "IA générative & agents" },
+      proof: {
+        en: "14-agent architecture with a state machine, legal RAG over Légifrance and BOFiP via MCP, LangGraph OCR agent with human-in-the-loop.",
+        fr: "Architecture de 14 agents orchestrée par machine à états, RAG juridique sur Légifrance et BOFiP via MCP, agent LangGraph d’OCR avec human-in-the-loop.",
+      },
+      tools: ["LangGraph", "RAG", "MCP", "Mistral", "VLM"],
+    },
+    {
+      id: "production",
+      title: { en: "Production & MLOps", fr: "Mise en production & MLOps" },
+      proof: {
+        en: "FastAPI services, 741 automated tests, Docker and CI/CD (Jenkins, GitHub Actions), Prometheus + Grafana monitoring, AWS deployments.",
+        fr: "Services FastAPI, 741 tests automatisés, Docker et CI/CD (Jenkins, GitHub Actions), monitoring Prometheus + Grafana, déploiements AWS.",
+      },
+      tools: ["FastAPI", "Docker", "CI/CD", "AWS", "Grafana"],
     },
   ] satisfies Strength[],
+  /** How I work: each principle is backed by an existing project. */
+  principles: [
+    {
+      id: "grounded",
+      title: { en: "Grounded, not guessed", fr: "Ancrée, pas devinée" },
+      text: {
+        en: "LLMs never compute or invent critical facts: deterministic engines, official sources and a verifier agent keep answers exact.",
+        fr: "Les LLM ne calculent ni n’inventent les faits critiques : moteurs déterministes, sources officielles et agent vérificateur garantissent des réponses exactes.",
+      },
+    },
+    {
+      id: "measured",
+      title: { en: "Measured, not assumed", fr: "Mesurée, pas supposée" },
+      text: {
+        en: "Models are evaluated beyond the test set — confidence calibration, statistical tests and real field data.",
+        fr: "Les modèles sont évalués au-delà du jeu de test — calibration de la confiance, tests statistiques et vraies données de terrain.",
+      },
+    },
+    {
+      id: "human",
+      title: { en: "Human in the loop", fr: "L’humain dans la boucle" },
+      text: {
+        en: "When the system is unsure, it asks: confirmation questions, human validation and safe fallbacks instead of risky answers.",
+        fr: "Quand le système doute, il demande : questions de confirmation, validation humaine et solutions de repli plutôt qu’une réponse risquée.",
+      },
+    },
+  ] satisfies Principle[],
 };
 
 export const experiences: Experience[] = [
@@ -864,7 +905,8 @@ export const ui = {
   },
   about: {
     title: { en: "About", fr: "À propos" },
-    strengths: { en: "Key strengths", fr: "Points forts" },
+    strengths: { en: "From data to AI, end to end", fr: "De la donnée à l’IA, de bout en bout" },
+    principles: { en: "How I work", fr: "Ma façon de travailler" },
     languages: { en: "Languages", fr: "Langues" },
     softSkills: { en: "Soft skills", fr: "Soft skills" },
   },
@@ -899,8 +941,8 @@ export const ui = {
   contact: {
     title: { en: "Let’s talk", fr: "Parlons-en" },
     intro: {
-      en: "Recruiting for an AI / ML internship starting February 2027? I’d love to hear from you.",
-      fr: "Vous recrutez pour un stage IA / ML à partir de février 2027 ? Je serais ravie d’échanger.",
+      en: "Recruiting for an AI internship starting February 2027? I’d love to hear from you.",
+      fr: "Vous recrutez pour un stage en IA à partir de février 2027 ? Je serais ravie d’échanger.",
     },
     name: { en: "Name", fr: "Nom" },
     email: { en: "Email", fr: "Email" },
@@ -933,9 +975,9 @@ export const ui = {
     },
   },
   command: {
-    trigger: { en: "Search or jump to…", fr: "Rechercher ou aller à…" },
+    trigger: { en: "Search the site…", fr: "Rechercher sur le site…" },
     title: { en: "Command palette", fr: "Palette de commandes" },
-    placeholder: { en: "Type a command or section…", fr: "Tapez une commande ou une section…" },
+    placeholder: { en: "Search projects, skills, experience…", fr: "Rechercher projets, compétences, expériences…" },
     sections: { en: "Sections", fr: "Sections" },
     actions: { en: "Actions", fr: "Actions" },
     links: { en: "Links", fr: "Liens" },

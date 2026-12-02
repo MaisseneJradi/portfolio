@@ -1,7 +1,7 @@
 import { about, contact, education, identity, siteUrl, skillGroups } from "@/data/profile";
 
 export const fullName = `${identity.firstName} ${identity.lastName}`;
-export const siteTitle = `${fullName} — Data Science Engineer · AI / ML`;
+export const siteTitle = `${fullName} — Data Science Engineer · AI & Computer Vision`;
 export const siteDescription = `${identity.availability.en} ${identity.headline.en}.`;
 
 /** schema.org Person, serialized safely for an inline <script>. */

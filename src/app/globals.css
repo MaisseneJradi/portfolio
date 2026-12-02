@@ -163,3 +163,27 @@
   background-size: 64px 64px;
   mask-image: radial-gradient(ellipse at 50% 40%, black 30%, transparent 75%);
 }
+
+/* Brief highlight on the element a search result jumps to. */
+@keyframes search-flash {
+  0%,
+  40% {
+    background-color: color-mix(in oklab, var(--brand) 12%, transparent);
+    box-shadow: 0 0 0 10px color-mix(in oklab, var(--brand) 12%, transparent);
+  }
+  100% {
+    background-color: transparent;
+    box-shadow: 0 0 0 10px transparent;
+  }
+}
+
+.search-flash {
+  border-radius: 0.75rem;
+  animation: search-flash 1.8s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .search-flash {
+    animation-duration: 0.01ms;
+  }
+}

@@ -1,8 +1,9 @@
 "use client";
 
-import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import { projects } from "@/data/profile";
+import { OPEN_PROJECT_EVENT } from "@/lib/search-target";
 
 const ProjectDetailDialog = dynamic(
   () => import("@/components/sections/projects/project-detail-dialog").then((mod) => mod.ProjectDetailDialog),
@@ -24,6 +25,16 @@ export function ProjectDialogProvider({ children }: { children: ReactNode }) {
   const [projectId, setProjectId] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const project = projects.find((item) => item.id === projectId);
+
+  // The command palette lives in the layout, outside this provider: it opens projects via an event.
+  useEffect(() => {
+    const onOpenProject = (event: Event) => {
+      setProjectId((event as CustomEvent<string>).detail);
+      setOpen(true);
+    };
+    window.addEventListener(OPEN_PROJECT_EVENT, onOpenProject);
+    return () => window.removeEventListener(OPEN_PROJECT_EVENT, onOpenProject);
+  }, []);
 
   const value = useMemo(
     () => ({

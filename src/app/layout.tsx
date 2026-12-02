@@ -24,7 +24,8 @@ export const metadata: Metadata = {
   keywords: [
     fullName,
     "Data Science",
-    "Machine Learning",
+    "Deep Learning",
+    "Agentic AI",
     "Generative AI",
     "LLM",
     "RAG",

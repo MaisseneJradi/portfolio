@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowRight, Download, MapPin } from "lucide-react";
+import { ArrowDown, ArrowRight, Download, Mail, MapPin } from "lucide-react";
 import { contact, identity, ui } from "@/data/profile";
 import { useT } from "@/lib/i18n";
 import { ctaVariants } from "@/components/ui/cta";
@@ -14,6 +14,7 @@ export function Hero() {
   const socials = [
     { href: contact.linkedin, label: t(ui.contact.labels.linkedin), icon: LinkedInIcon },
     ...(contact.github ? [{ href: contact.github, label: t(ui.contact.labels.github), icon: GitHubIcon }] : []),
+    { href: `mailto:${contact.email}`, label: `${t(ui.contact.labels.email)} — ${contact.email}`, icon: Mail },
   ];
 
   return (
@@ -76,9 +77,10 @@ export function Hero() {
               <a
                 key={href}
                 href={href}
-                target="_blank"
-                rel="noopener noreferrer"
+                target={href.startsWith("http") ? "_blank" : undefined}
+                rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
                 aria-label={label}
+                title={label}
                 className={ctaVariants({ variant: "outline", size: "icon-lg" })}
               >
                 <Icon />
