@@ -99,7 +99,7 @@ export function CommandPaletteDialog({ open, setOpen }: { open: boolean; setOpen
   function downloadCv() {
     if (!identity.cvPath) return;
     const link = document.createElement("a");
-    link.href = identity.cvPath;
+    link.href = t(identity.cvPath);
     link.download = "";
     link.click();
   }

@@ -70,7 +70,7 @@ export function Hero() {
             </Magnetic>
             {identity.cvPath && (
               <Magnetic>
-                <a href={identity.cvPath} download className={ctaVariants({ variant: "outline" })}>
+                <a href={t(identity.cvPath)} download className={ctaVariants({ variant: "outline" })}>
                   <Download />
                   {t(ui.hero.downloadCv)}
                 </a>

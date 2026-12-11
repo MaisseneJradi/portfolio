@@ -41,9 +41,9 @@ export interface Identity {
   photo?: { src: string; srcSet?: string; width: number; height: number; alt: Localized };
   /**
    * Path served from /public. While undefined, every "Download CV" button is
-   * hidden. TODO: copy your CV to public/cv.pdf and set this to "/cv.pdf".
+   * hidden. One PDF per language, served from /public.
    */
-  cvPath?: string;
+  cvPath?: Localized;
 }
 
 export interface Contact {
@@ -160,7 +160,7 @@ export const identity: Identity = {
     height: 1407,
     alt: { en: "Portrait of Maissene Jradi", fr: "Portrait de Maissene Jradi" },
   },
-  cvPath: undefined, // TODO: copy your CV PDF to public/cv.pdf, then set "/cv.pdf".
+  cvPath: { en: "/Maissene_Jradi_CV_EN.pdf", fr: "/Maissene_Jradi_CV_FR.pdf" },
 };
 
 export const contact: Contact = {
@@ -942,7 +942,7 @@ export const education: Education[] = [
 
 // TODO: add `url` (credential links) where available.
 export const certifications: Certification[] = [
-  // TODO: confirm the year of the predictive-maintenance certificate.
+  { id: "nvidia-llm-prompt", name: "Building LLM Applications With Prompt Engineering", issuer: "NVIDIA", year: "2026" },
   { id: "nvidia-predictive-maintenance", name: "Applications of AI for Predictive Maintenance", issuer: "NVIDIA", year: "2026" },
   {
     id: "nvidia-dl",
